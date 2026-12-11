@@ -3,7 +3,7 @@ services:
     name: ecobite-api
     runtime: python
     rootDir: backend
-    plan: starter
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers
     healthCheckPath: /api/v1/health
@@ -29,20 +29,14 @@ services:
       - key: PUBLIC_API_BASE_URL
         sync: false
       - key: STORAGE_BACKEND
-        value: cloudinary
-      - key: CLOUDINARY_CLOUD_NAME
-        sync: false
-      - key: CLOUDINARY_API_KEY
-        sync: false
-      - key: CLOUDINARY_API_SECRET
-        sync: false
-      - key: GOOGLE_MAPS_SERVER_KEY
-        sync: false
+        value: local
       - key: GEMINI_API_KEY
         sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
 
 databases:
   - name: ecobite-db
-    plan: starter
+    plan: free
     databaseName: ecobite
     user: ecobite_user

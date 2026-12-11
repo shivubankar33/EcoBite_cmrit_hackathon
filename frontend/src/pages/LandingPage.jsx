@@ -14,11 +14,9 @@ const SAMPLE_DEALS = [
     discount: '-55% Off',
     distance: '0.4 km',
     pickup: 'Pickup 17:30–19:00',
-    co2e: '~1.8 kg CO₂e',
     price: '₹149',
     originalPrice: '₹330',
-    image:
-      'https://lh3.googleusercontent.com/aida/ALJJyrAng6Da72UtSH3BOo3GFaBokkq7aFzpS-sXuMBwKzEiBrtf5cuUGno4Rfh3YENo6B8kYoDuxnKldd1KKIby_C69h2Qr9_OkwHcDGwmNPvGpxuhXchSYHlrjPTG2MUxx7gEVcxT2vGVGG-Dy7m3d9n7Mb-qH-v8DRefJ2F0x14mhQW1WD249EY0U4Vgs07VI93Eh4AwbGIXMdKmDpdI9OhDL0CPe3emYPziy-fJpgtQuJrddVSRa-CoidWo7wA',
+    image: '/images/deal-bakery.jpg',
     alt: 'Kraft bakery box with croissants and sourdough bread',
   },
   {
@@ -30,11 +28,9 @@ const SAMPLE_DEALS = [
     discount: '-50% Off',
     distance: '0.8 km',
     pickup: 'Pickup 18:00–20:00',
-    co2e: '~2.4 kg CO₂e',
     price: '₹179',
     originalPrice: '₹359',
-    image:
-      'https://lh3.googleusercontent.com/aida/ALJJyrDML1u5LCsDyToUKf8jUPk6k_CD4l4SFH4R9dODpzW_iGRLKHzA7P8sH7F6j-RyE-ksd5yRGwWHR39oysikBprt-lVekWzg1i2xoPd8nz4EFhLcsf-g8fFHpK52Rtjl3F8N-ePrZnmsUTDSSxlGKz-YwtDsfjQ3F4BIAOa1Sj2u2YeU_Bjq_Pfuyztk9BQNCl5vV9d0VbCcgegjdybes_c0qhxmsrUC1Nx_IEwh6bY2GxH3zr8wVoN_Havr0CisUQ',
+    image: '/images/deal-produce.jpg',
     alt: 'Wooden crate with fresh organic tomatoes, greens, and lemons',
   },
   {
@@ -47,11 +43,9 @@ const SAMPLE_DEALS = [
     discount: '-60% Off',
     distance: '1.1 km',
     pickup: 'Pickup 16:30–18:00',
-    co2e: '~2.1 kg CO₂e',
     price: '₹199',
     originalPrice: '₹499',
-    image:
-      'https://lh3.googleusercontent.com/aida/ALJJyrAiwyUCjHeOR0QnTiHiMdctJusebsdO7aDZy873Sj72mulTW59_wnyI3EcAVDrqASPKHrNnIb4Ncv-0Q4bjSYNP3tj0Vyv-Q3FtJZPgkuHw4TKZD21EXCm7dKB0iF3ywXCArXBvUhHcUnC2qqbcVQqHzaW78v339midCIcdjShs7yRRFpOBMfjwZ_DLCFNrEDArCgvkl8rnCM3u5DDuJowk-Nj-mOMEN9llzE94P8eE5MScShnVIHbtee0eVbE',
+    image: '/images/deal-bistro.jpg',
     alt: 'Fresh café grain bowls and sourdough toast in compostable containers',
   },
 ];
@@ -136,7 +130,7 @@ export default function LandingPage() {
             <div className="lg:col-span-6">
               <div className="relative rounded-xl overflow-hidden bg-light-surface-container-low shadow-[0_12px_32px_-8px_rgba(1,45,29,0.12)]">
                 <img
-                  src="https://lh3.googleusercontent.com/aida/ALJJyrCAlw6s6Q_MoxbAynq1lhCD45VYhK5VKHaColjufRnonZS_Elb0LnXT7fX7GWbsQjiQ8y7v2XTDDtx4HzoMMzg28xYhtu32Q6kSobPy5C7b-GxnQTrNeFbx94f2XNvwmSNXmFSUZYruAze6eEOE9RbqBFNZeZl2UIbHNPr6D1Z2pEpSsi_P5qF8R9Kv6powH467w1KGzyNcDBPbTuK3TUMQtAx6qYPpHx84KomTX5LsTjzyCPcgTGtwxyA"
+                  src="/images/hero-bakery.jpg"
                   alt="Fresh sourdough loaves, pastries, and organic produce packed in kraft rescue bags at a sunlit neighborhood bakery"
                   className="w-full h-[360px] md:h-[440px] object-cover"
                 />
@@ -157,7 +151,7 @@ export default function LandingPage() {
                     </div>
                   </div>
                   <span className="inline-flex items-center px-gutter-sm py-1 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-mono text-mono-sm tabular-nums">
-                    ~2.5 kg CO₂e / kg food
+                    Factor and measured weight required
                   </span>
                 </div>
               </div>
@@ -177,8 +171,9 @@ export default function LandingPage() {
                   Estimated Environmental Impact
                 </h2>
                 <p className="font-body text-body-md text-light-on-surface-variant">
-                  Carbon savings are estimated using a documented food-waste emission factor (~2.5 kg
-                  CO₂e avoided per kg of food saved).
+                  EcoBite estimates food-production emissions avoided only after a pickup is verified,
+                  using documented food-specific factors and known food mass. Estimates are not direct
+                  measurements.
                 </p>
               </div>
               <span
@@ -213,10 +208,10 @@ export default function LandingPage() {
                   Estimated CO₂e Avoided
                 </span>
                 <span className="font-headline text-display-md-mobile md:text-display-md text-light-secondary tabular-nums">
-                  18.7 t
+                  —
                 </span>
                 <span className="font-body text-body-sm text-light-on-surface-variant">
-                  Based on ~7,480 kg food diverted
+                  Live estimates appear after verified pickups
                 </span>
               </div>
 
@@ -335,7 +330,7 @@ export default function LandingPage() {
                         <span className="material-symbols-outlined text-title-md" aria-hidden="true">
                           eco
                         </span>
-                        {deal.co2e}
+                        Sample listing · impact not calculated
                       </span>
                     </div>
                   </div>

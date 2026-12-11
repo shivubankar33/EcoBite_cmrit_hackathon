@@ -40,6 +40,6 @@ From the navigation, CTAs, and footer links in `code.html`, the EcoBite frontend
 - **External Integrations (to be implemented in subsequent phases)**:
   - OpenCV + YOLO food detection pipeline (`backend/app/ai/`)
   - Google Maps Platform (nearby deal discovery & walking distances)
-  - Carbon emission-factor dataset/API (`~2.5 kg CO₂e / kg food` baseline)
+  - Versioned, food-specific Poore & Nemecek / Our World in Data factors with measured-mass normalization; estimates are recorded only after verified pickup.
   - Razorpay test mode (payment order & signature verification)
   - QR code generation & pickup verification

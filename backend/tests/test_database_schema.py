@@ -127,6 +127,8 @@ def _create_sample_listing(
         available_quantity=available_quantity,
         reserved_quantity=Decimal("0.00"),
         quantity_unit="box",
+        unit_weight_kg=Decimal("0.7500"),
+        carbon_factor_key="wheat_rye",
         expiry_datetime=now + timedelta(hours=6),
         pickup_start=now + timedelta(hours=1),
         pickup_end=now + timedelta(hours=3),
@@ -137,7 +139,7 @@ def _create_sample_listing(
     return listing
 
 
-def test_all_eleven_tables_registered():
+def test_all_fifteen_tables_registered():
     expected_tables = {
         "users",
         "producer_profiles",
@@ -150,6 +152,10 @@ def test_all_eleven_tables_registered():
         "ngos",
         "favourites",
         "notifications",
+        "revoked_tokens",
+        "saved_recipes",
+        "listing_reports",
+        "admin_audit_logs",
     }
     assert expected_tables == set(Base.metadata.tables.keys())
 
@@ -193,6 +199,7 @@ def test_all_relationships_end_to_end(db_session: Session):
         listing_id=listing.id,
         quantity=2,
     )
+    reservation.reservation_status = "redeemed"
 
     payment = Payment(
         reservation_id=reservation.id,
@@ -205,16 +212,26 @@ def test_all_relationships_end_to_end(db_session: Session):
         reservation_id=reservation.id,
         token_hash=hashlib.sha256(b"secret-qr-payload").hexdigest(),
         expires_at=datetime.now(timezone.utc) + timedelta(hours=3),
-        status="active",
+        redeemed_at=datetime.now(timezone.utc),
+        status="redeemed",
     )
     carbon = CarbonImpactRecord(
         reservation_id=reservation.id,
         food_category="bakery",
         rescued_quantity=Decimal("1.500"),
         quantity_unit="kg",
-        emission_factor=Decimal("2.5000"),
-        emission_factor_source="EcoBite baseline factor",
-        estimated_co2e=Decimal("3.7500"),
+        source_quantity=Decimal("2.00"),
+        source_quantity_unit="box",
+        food_factor_key="wheat_rye",
+        emission_factor=Decimal("1.5700"),
+        emission_factor_source=(
+            "Poore & Nemecek (2018), via Our World in Data; "
+            "https://ourworldindata.org/grapher/ghg-per-kg-poore"
+        ),
+        emission_factor_version="Poore & Nemecek 2018 / OWID 2010 data",
+        emission_factor_unit="kg CO2e/kg food",
+        estimation_basis="Test estimate; not directly measured.",
+        estimated_co2e=Decimal("2.3550"),
     )
     db_session.add_all([payment, token, carbon])
     db_session.commit()
@@ -229,10 +246,17 @@ def test_all_relationships_end_to_end(db_session: Session):
     assert loaded_reservation.payment.payment_status == "captured"
     assert loaded_reservation.payment.reservation.id == reservation.id
     assert loaded_reservation.pickup_token is not None
-    assert loaded_reservation.pickup_token.status == "active"
+    assert loaded_reservation.pickup_token.status == "redeemed"
     assert loaded_reservation.pickup_token.reservation.id == reservation.id
+    assert loaded_reservation.food_category_snapshot == "bakery"
+    assert loaded_reservation.quantity_unit_snapshot == "box"
+    assert loaded_reservation.unit_weight_kg_snapshot == Decimal("0.7500")
+    assert loaded_reservation.carbon_factor_key_snapshot == "wheat_rye"
     assert loaded_reservation.carbon_impact_record is not None
-    assert loaded_reservation.carbon_impact_record.estimated_co2e == Decimal("3.7500")
+    assert loaded_reservation.carbon_impact_record.estimated_co2e == Decimal("2.3550")
+    assert loaded_reservation.carbon_impact_record.emission_factor_version == (
+        "Poore & Nemecek 2018 / OWID 2010 data"
+    )
     assert loaded_reservation.carbon_impact_record.reservation.id == reservation.id
 
     loaded_producer = db_session.scalar(select(ProducerProfile).where(ProducerProfile.id == producer.id))

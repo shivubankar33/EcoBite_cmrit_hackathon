@@ -9,9 +9,10 @@ from typing import Iterator
 from sqlalchemy import case, select, update
 from sqlalchemy.orm import Session
 
+from app.models.impact import Notification
 from app.models.listing import FoodListing
 from app.models.order import Reservation
-from app.models.user import ConsumerProfile
+from app.models.user import ConsumerProfile, ProducerProfile, User
 
 
 class ReservationError(Exception):
@@ -59,6 +60,7 @@ def create_reservation_atomic(
     consumer_id: int,
     listing_id: int,
     quantity: Decimal | int | str,
+    notify_producer: bool = True,
 ) -> Reservation:
     """Atomically reserve listing inventory and create a reservation without overselling."""
     qty = Decimal(str(quantity)).quantize(Decimal("0.01"))
@@ -84,6 +86,14 @@ def create_reservation_atomic(
             raise ListingUnavailableError(
                 f"Food listing {listing_id} is '{listing.status}', not 'active'."
             )
+
+        producer_is_active = db.scalar(
+            select(User.is_active)
+            .join(ProducerProfile, ProducerProfile.user_id == User.id)
+            .where(ProducerProfile.id == listing.producer_id)
+        )
+        if not producer_is_active:
+            raise ListingUnavailableError("The producer account is not active.")
 
         if listing.available_quantity < qty:
             raise InsufficientInventoryError(
@@ -115,10 +125,27 @@ def create_reservation_atomic(
             consumer_id=consumer_id,
             listing_id=listing_id,
             quantity=qty,
+            food_category_snapshot=listing.category,
+            quantity_unit_snapshot=listing.quantity_unit,
+            unit_weight_kg_snapshot=listing.unit_weight_kg,
+            carbon_factor_key_snapshot=listing.carbon_factor_key,
             total_amount=total_amount,
             reservation_status="pending",
         )
         db.add(reservation)
+        producer_user_id = db.scalar(
+            select(ProducerProfile.user_id).where(ProducerProfile.id == listing.producer_id)
+        )
+        if notify_producer and producer_user_id is not None:
+            db.add(
+                Notification(
+                    user_id=producer_user_id,
+                    message=(
+                        f"New reservation for {qty} {listing.quantity_unit} of "
+                        f"{listing.food_name} (₹{total_amount})."
+                    ),
+                )
+            )
         db.flush()
 
     db.refresh(reservation)

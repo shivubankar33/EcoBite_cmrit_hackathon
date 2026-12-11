@@ -23,6 +23,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from app.core.config import settings
 from app.core.database import SessionLocal
+from app.core.security import hash_password
 from app.models import (
     CarbonImpactRecord,
     ConsumerProfile,
@@ -50,6 +51,8 @@ def _get_or_create_user(
     normalized = email.strip().lower()
     existing = db.scalar(select(User).where(User.email == normalized))
     if existing is not None:
+        if existing.password_hash == "dev-placeholder-hash-not-for-production":
+            existing.password_hash = password_hash
         return existing, False
     user = User(
         name=name,
@@ -73,7 +76,7 @@ def seed_development_data(db: Session) -> dict[str, int]:
         db,
         email="bakery.dev@ecobite.example",
         name="Hearth & Grain Owner",
-        password_hash="dev-placeholder-hash-not-for-production",
+        password_hash=hash_password("BakeryDev123"),
         role="producer",
         phone="+91-9000000001",
     )
@@ -83,7 +86,7 @@ def seed_development_data(db: Session) -> dict[str, int]:
         db,
         email="consumer.dev@ecobite.example",
         name="Aarav Nair",
-        password_hash="dev-placeholder-hash-not-for-production",
+        password_hash=hash_password("ConsumerDev123"),
         role="consumer",
         phone="+91-9000000002",
     )
@@ -93,7 +96,7 @@ def seed_development_data(db: Session) -> dict[str, int]:
         db,
         email="admin.dev@ecobite.example",
         name="EcoBite Admin",
-        password_hash="dev-placeholder-hash-not-for-production",
+        password_hash=hash_password("AdminDev123"),
         role="admin",
         phone="+91-9000000003",
     )
@@ -168,8 +171,10 @@ def seed_development_data(db: Session) -> dict[str, int]:
             original_price=Decimal("330.00"),
             discounted_price=Decimal("149.00"),
             available_quantity=Decimal("3.00"),
-            reserved_quantity=Decimal("1.00"),
+            reserved_quantity=Decimal("0.00"),
             quantity_unit="box",
+            unit_weight_kg=Decimal("0.7200"),
+            carbon_factor_key="wheat_rye",
             expiry_datetime=now + timedelta(hours=6),
             pickup_start=now + timedelta(hours=1),
             pickup_end=now + timedelta(hours=3),
@@ -178,6 +183,9 @@ def seed_development_data(db: Session) -> dict[str, int]:
         db.add(listing)
         db.flush()
         inserted += 1
+    listing.unit_weight_kg = Decimal("0.7200")
+    listing.carbon_factor_key = "wheat_rye"
+    listing.reserved_quantity = Decimal("0.00")
 
     # 5. Reservation + Payment + PickupToken + CarbonImpactRecord
     reservation = db.scalar(
@@ -192,18 +200,28 @@ def seed_development_data(db: Session) -> dict[str, int]:
             listing_id=listing.id,
             quantity=Decimal("1.00"),
             total_amount=Decimal("149.00"),
-            reservation_status="confirmed",
+            reservation_status="redeemed",
+            food_category_snapshot="bakery",
+            quantity_unit_snapshot="box",
+            unit_weight_kg_snapshot=Decimal("0.7200"),
+            carbon_factor_key_snapshot="wheat_rye",
         )
         db.add(reservation)
         db.flush()
         inserted += 1
+    reservation.reservation_status = "redeemed"
+    reservation.food_category_snapshot = "bakery"
+    reservation.quantity_unit_snapshot = "box"
+    reservation.unit_weight_kg_snapshot = Decimal("0.7200")
+    reservation.carbon_factor_key_snapshot = "wheat_rye"
 
     payment = db.scalar(select(Payment).where(Payment.reservation_id == reservation.id))
     if payment is None:
         payment = Payment(
             reservation_id=reservation.id,
-            gateway_order_id="order_dev_sample_0001",
-            gateway_payment_id="pay_dev_sample_0001",
+            transaction_id="ECO-DEMO-SEED-0001",
+            payment_method="upi_demo",
+            is_demo=True,
             amount=Decimal("149.00"),
             payment_status="captured",
         )
@@ -218,30 +236,41 @@ def seed_development_data(db: Session) -> dict[str, int]:
             reservation_id=reservation.id,
             token_hash=sample_hash,
             expires_at=now + timedelta(hours=3),
-            redeemed_at=None,
-            status="active",
+            redeemed_at=now,
+            status="redeemed",
         )
         db.add(token)
         db.flush()
         inserted += 1
+    token.redeemed_at = now
+    token.status = "redeemed"
 
     carbon = db.scalar(
         select(CarbonImpactRecord).where(CarbonImpactRecord.reservation_id == reservation.id)
     )
     if carbon is None:
-        carbon = CarbonImpactRecord(
-            reservation_id=reservation.id,
-            food_category="bakery",
-            rescued_quantity=Decimal("0.720"),
-            quantity_unit="kg",
-            emission_factor=Decimal("2.5000"),
-            emission_factor_source="EcoBite baseline food-waste emission factor (~2.5 kg CO2e/kg)",
-            estimated_co2e=Decimal("1.8000"),
-            calculation_date=now,
-        )
+        carbon = CarbonImpactRecord(reservation_id=reservation.id)
         db.add(carbon)
-        db.flush()
         inserted += 1
+    carbon.food_category = "bakery"
+    carbon.rescued_quantity = Decimal("0.720")
+    carbon.quantity_unit = "kg"
+    carbon.source_quantity = Decimal("1.00")
+    carbon.source_quantity_unit = "box"
+    carbon.food_factor_key = "wheat_rye"
+    carbon.emission_factor = Decimal("1.5700")
+    carbon.emission_factor_source = (
+        "Poore & Nemecek (2018), via Our World in Data; "
+        "https://ourworldindata.org/grapher/ghg-per-kg-poore"
+    )
+    carbon.emission_factor_version = "Poore & Nemecek 2018 / OWID 2010 data"
+    carbon.emission_factor_unit = "kg CO2e/kg food"
+    carbon.estimation_basis = (
+        "Development sample: assumes rescued food displaces like-for-like replacement production; "
+        "estimate, not a direct measurement."
+    )
+    carbon.estimated_co2e = Decimal("1.1304")
+    carbon.calculation_date = now
 
     # 6. Favourite & Notification
     fav = db.scalar(

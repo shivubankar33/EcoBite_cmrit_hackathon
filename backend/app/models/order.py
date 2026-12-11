@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -55,6 +56,10 @@ class Reservation(Base):
         nullable=False,
     )
     quantity: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    food_category_snapshot: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    quantity_unit_snapshot: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    unit_weight_kg_snapshot: Mapped[Decimal | None] = mapped_column(Numeric(10, 4), nullable=True)
+    carbon_factor_key_snapshot: Mapped[str | None] = mapped_column(String(64), nullable=True)
     total_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     reservation_status: Mapped[str] = mapped_column(
         String(32),
@@ -98,7 +103,7 @@ class Reservation(Base):
 
 
 class Payment(Base):
-    """Payment transaction record linked to a reservation (e.g., Razorpay test mode)."""
+    """Simulated or historical payment transaction linked to a reservation."""
 
     __tablename__ = "payments"
     __table_args__ = (
@@ -107,9 +112,14 @@ class Payment(Base):
         UniqueConstraint("gateway_payment_id", name="uq_payments_gateway_payment_id"),
         CheckConstraint("amount >= 0", name="ck_payments_amount_non_negative"),
         CheckConstraint(
+            "payment_method IS NULL OR payment_method IN ('upi_demo', 'card_demo')",
+            name="ck_payments_method",
+        ),
+        CheckConstraint(
             "payment_status IN ('pending', 'created', 'authorized', 'captured', 'failed', 'refunded')",
             name="ck_payments_status",
         ),
+        UniqueConstraint("transaction_id", name="uq_payments_transaction_id"),
         Index("ix_payments_status", "payment_status"),
     )
 
@@ -121,6 +131,14 @@ class Payment(Base):
     )
     gateway_order_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     gateway_payment_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    transaction_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    payment_method: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    is_demo: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
+        server_default="false",
+    )
     amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     payment_status: Mapped[str] = mapped_column(
         String(32),

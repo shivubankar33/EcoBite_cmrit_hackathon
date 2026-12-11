@@ -29,6 +29,10 @@ pnpm-debug.log*
 *.weights
 backend/uploads/
 
+# Local SQLite preview database
+*.db
+*.sqlite3
+
 # OS & Editor
 .DS_Store
 Thumbs.db

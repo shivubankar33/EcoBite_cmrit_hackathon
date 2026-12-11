@@ -11,3 +11,4 @@ class HealthResponse(BaseModel):
     version: str
     environment: str
     database: str
+    google_maps_server_configured: bool = False

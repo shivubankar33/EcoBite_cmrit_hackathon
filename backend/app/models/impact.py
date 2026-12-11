@@ -51,8 +51,14 @@ class CarbonImpactRecord(Base):
     food_category: Mapped[str] = mapped_column(String(64), nullable=False)
     rescued_quantity: Mapped[Decimal] = mapped_column(Numeric(10, 3), nullable=False)
     quantity_unit: Mapped[str] = mapped_column(String(32), nullable=False)
+    source_quantity: Mapped[Decimal | None] = mapped_column(Numeric(10, 2), nullable=True)
+    source_quantity_unit: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    food_factor_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
     emission_factor: Mapped[Decimal] = mapped_column(Numeric(10, 4), nullable=False)
     emission_factor_source: Mapped[str] = mapped_column(String(255), nullable=False)
+    emission_factor_version: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    emission_factor_unit: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    estimation_basis: Mapped[str | None] = mapped_column(Text, nullable=True)
     estimated_co2e: Mapped[Decimal] = mapped_column(Numeric(12, 4), nullable=False)
     calculation_date: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

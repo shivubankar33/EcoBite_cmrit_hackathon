@@ -81,6 +81,8 @@ class FoodListing(Base):
         server_default="0",
     )
     quantity_unit: Mapped[str] = mapped_column(String(32), nullable=False, default="box")
+    unit_weight_kg: Mapped[Decimal | None] = mapped_column(Numeric(10, 4), nullable=True)
+    carbon_factor_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
     expiry_datetime: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     pickup_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     pickup_end: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)

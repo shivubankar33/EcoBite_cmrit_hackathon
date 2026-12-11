@@ -44,6 +44,12 @@ export default function Footer() {
           >
             Admin &amp; NGO Analytics
           </Link>
+          <Link
+            to="/admin/login"
+            className="font-body text-body-sm text-light-on-surface-variant hover:text-light-primary"
+          >
+            Admin Portal Login
+          </Link>
         </div>
 
         <div className="flex flex-col gap-gutter-xs">

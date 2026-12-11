@@ -1,0 +1,1 @@
+"""EcoBite FastAPI backend package."""

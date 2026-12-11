@@ -46,6 +46,13 @@ async def _lifespan(_app: FastAPI):
         if settings.STORAGE_BACKEND.lower().strip() == "local":
             logger.warning("Production storage warning: STORAGE_BACKEND is 'local'; use 'cloudinary' or 's3' on ephemeral hosts.")
 
+    if settings.DATABASE_URL.startswith("sqlite"):
+        from app.core.database import Base, engine
+        import app.models  # noqa: F401
+
+        Base.metadata.create_all(bind=engine, checkfirst=True)
+        logger.info("Initialized SQLite schema for prototype/local mode.")
+
     if settings.ADMIN_BOOTSTRAP_EMAIL.strip() and settings.ADMIN_BOOTSTRAP_PASSWORD:
         try:
             from sqlalchemy import select

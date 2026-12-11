@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
     PASSWORD_RESET_CODE_EXPIRE_MINUTES: int = 15
+    ADMIN_BOOTSTRAP_NAME: str = "EcoBite Admin"
+    ADMIN_BOOTSTRAP_EMAIL: str = ""
+    ADMIN_BOOTSTRAP_PASSWORD: str = ""
 
     # Email / Gmail SMTP for verification codes
     SMTP_HOST: str = "smtp.gmail.com"

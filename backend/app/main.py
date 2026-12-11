@@ -45,6 +45,30 @@ async def _lifespan(_app: FastAPI):
             logger.warning("Production security warning: JWT_SECRET_KEY should be a unique 32+ char secret.")
         if settings.STORAGE_BACKEND.lower().strip() == "local":
             logger.warning("Production storage warning: STORAGE_BACKEND is 'local'; use 'cloudinary' or 's3' on ephemeral hosts.")
+
+    if settings.ADMIN_BOOTSTRAP_EMAIL.strip() and settings.ADMIN_BOOTSTRAP_PASSWORD:
+        try:
+            from sqlalchemy import select
+            from app.core.database import SessionLocal
+            from app.models.user import User
+            from app.schemas.auth import AdminCreateRequest
+            from app.services.auth_service import create_admin_user
+
+            email_norm = settings.ADMIN_BOOTSTRAP_EMAIL.strip().lower()
+            with SessionLocal() as db:
+                existing = db.scalar(select(User.id).where(User.email == email_norm))
+                if existing is None:
+                    create_admin_user(
+                        db,
+                        AdminCreateRequest(
+                            name=settings.ADMIN_BOOTSTRAP_NAME.strip() or "EcoBite Admin",
+                            email=email_norm,
+                            password=settings.ADMIN_BOOTSTRAP_PASSWORD,
+                        ),
+                    )
+                    logger.info("Bootstrapped initial admin account for %s", email_norm)
+        except Exception as exc:
+            logger.warning("Admin bootstrap skipped: %s", exc)
     yield
 
 
